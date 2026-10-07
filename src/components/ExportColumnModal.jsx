@@ -119,6 +119,173 @@ const ExportColumnModal = ({
     setSelectedKeys(defaultKeys);
   };
 
+  // Helper to resolve value from item with fallbacks and calculations
+  const resolveRowValue = (item, key) => {
+    if (!item) return '';
+
+    // Direct match if not null / undefined / empty
+    if (item[key] !== undefined && item[key] !== null && item[key] !== '') {
+      return item[key];
+    }
+
+    // Normalized lookup for case-insensitivity or alternate keys
+    const lowerKey = String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // Fallbacks mapping
+    switch (lowerKey) {
+      case 'totalkm':
+      case 'km': {
+        const closing = parseFloat(item.ClosingKM ?? item.closing_km);
+        const opening = parseFloat(item.OpeningKM ?? item.opening_km);
+        if (!isNaN(closing) && !isNaN(opening)) {
+          return (closing - opening).toFixed(2);
+        }
+        break;
+      }
+      case 'extrakm': {
+        const closing = parseFloat(item.ClosingKM ?? item.closing_km);
+        const opening = parseFloat(item.OpeningKM ?? item.opening_km);
+        const fixKm = parseFloat(item.FixKm ?? item.FixKM ?? item.fix_km ?? item.km_include_in_fix_rate ?? 0);
+        if (!isNaN(closing) && !isNaN(opening)) {
+          const tot = closing - opening;
+          return Math.max(0, tot - fixKm).toFixed(2);
+        }
+        break;
+      }
+      case 'totaldutyhours':
+      case 'dutyhours': {
+        const start = item.VehicleReportingAtHub || item.ArrivalTimeAtHub || item.reporting_time;
+        const end = item.VehicleOutFromHubFinal || item.OutTimeFromHub || item.OutTimeFrom || item.out_time;
+        if (start && end) {
+          try {
+            const parseToMin = (t) => {
+              if (typeof t !== 'string') return null;
+              const match = t.match(/^(\d{1,2}):(\d{2})/);
+              if (match) {
+                let h = parseInt(match[1], 10);
+                let m = parseInt(match[2], 10);
+                if (/pm/i.test(t) && h < 12) h += 12;
+                if (/am/i.test(t) && h === 12) h = 0;
+                return h * 60 + m;
+              }
+              return null;
+            };
+            const sMin = parseToMin(start);
+            const eMin = parseToMin(end);
+            if (sMin !== null && eMin !== null) {
+              let diff = eMin - sMin;
+              if (diff < 0) diff += 24 * 60;
+              return (diff / 60).toFixed(2);
+            }
+          } catch (e) {
+            // ignore
+          }
+        }
+        break;
+      }
+      case 'arrivaltimeathub':
+        return item.VehicleReportingAtHub || item.ArrivalTimeAtHub || '';
+      case 'intimebycust':
+        return item.VehicleEntryInHub || item.InTimeByCust || '';
+      case 'outtimefromhub':
+      case 'outtimefrom':
+        return item.VehicleOutFromHubFinal || item.OutTimeFromHub || item.OutTimeFrom || '';
+      case 'returnreportingtime':
+        return item.VehicleReturnAtHub || item.ReturnReportingTime || '';
+      case 'vehiclereportingathub':
+        return item.ArrivalTimeAtHub || item.VehicleReportingAtHub || '';
+      case 'vehicleentryinhub':
+        return item.InTimeByCust || item.VehicleEntryInHub || '';
+      case 'vehiclereturnathub':
+        return item.ReturnReportingTime || item.VehicleReturnAtHub || '';
+      case 'vehicleoutfromhubfinal':
+        return item.OutTimeFromHub || item.OutTimeFrom || item.VehicleOutFromHubFinal || '';
+      case 'totaldeliveries':
+        return item.TotalShipmentsForDeliveries ?? item.total_shipments_for_deliveries ?? item.TotalDeliveries ?? '';
+      case 'totaldeliveriesattempted':
+        return item.TotalShipmentDeliveriesAttempted ?? item.total_shipment_deliveries_attempted ?? item.TotalDeliveriesAttempted ?? '';
+      case 'totaldeliveriesdone':
+        return item.TotalShipmentDeliveriesDone ?? item.total_shipment_deliveries_done ?? item.TotalDeliveriesDone ?? '';
+      case 'totalshipmentsfordeliveries':
+        return item.TotalDeliveries ?? item.total_deliveries ?? item.TotalShipmentsForDeliveries ?? '';
+      case 'totalshipmentdeliveriesattempted':
+        return item.TotalDeliveriesAttempted ?? item.total_deliveries_attempted ?? item.TotalShipmentDeliveriesAttempted ?? '';
+      case 'totalshipmentdeliveriesdone':
+        return item.TotalDeliveriesDone ?? item.total_deliveries_done ?? item.TotalShipmentDeliveriesDone ?? '';
+      case 'driveraadharnumber':
+        return item.DriverAadharDoc || item.AadharNumber || item.DriverAadharNo || item.driver_aadhar_number || '';
+      case 'driverlicencenumber':
+        return item.DriverLicenceNo || item.LicenceNumber || item.DriverLicenceDoc || item.driver_licence_number || '';
+      case 'replacementdriverid':
+        return item.ReplacementDriverID || item.rdDriverID || item.replacement_driver_id || '';
+      case 'replacementdrivername':
+        return item.ReplacementDriverName || item.ReplacementDriver || item.rdDriverName || item.replacement_driver_name || '';
+      case 'replacementdriverno':
+        return item.ReplacementDriverNo || item.ReplacementDriverMobile || item.rdDriverMobile || item.replacement_driver_no || '';
+      case 'customername':
+        return item.CompanyName || item.customer || item.Name || item.MasterCustomerName || '';
+      case 'customergstno':
+      case 'gstno':
+        return item.GSTNo || item.CustomerGSTNo || item.gst_no || '';
+      case 'vehiclenumber':
+        return item.VehicleRegistrationNo || item.VehicleNo || item.vehicle_number || '';
+      case 'vendorname':
+        return item.VendorName || item.vendor_name || '';
+      case 'vendorcode':
+        return item.VendorCode || item.vendor_code || item.VendorNumber || '';
+      case 'drivername':
+        return item.DriverName || item.driver_name || '';
+      case 'drivernumber':
+        return item.DriverMobileNo || item.DriverMobile || item.driver_number || '';
+      case 'vfreightfix':
+        return item.VFreightFix ?? item.fixed_rate ?? item.customer_commercial_fixed_rate ?? item.vendor_commercial_fixed_rate ?? '';
+      case 'fixkm':
+        return item.FixKm ?? item.km_include_in_fix_rate ?? '';
+      case 'vfreightvariable':
+        return item.VFreightVariable ?? item.additional_rate_per_km ?? item.customer_commercial_extra_km_rate ?? item.vendor_commercial_extra_km_rate ?? '';
+      case 'tollexpenses':
+        return item.TollExpenses ?? item.toll ?? '';
+      case 'parkingcharges':
+        return item.ParkingCharges ?? item.parking ?? '';
+      case 'loadingcharges':
+        return item.LoadingCharges ?? item.fixed_charges_loading ?? '';
+      case 'unloadingcharges':
+        return item.UnloadingCharges ?? item.fixed_charges_unloading ?? '';
+      case 'handlingcharges':
+        return item.HandlingCharges ?? item.handling_charges ?? '';
+      case 'totalfreight': {
+        if (item.TotalFreight !== undefined && item.TotalFreight !== null && item.TotalFreight !== '') {
+          return item.TotalFreight;
+        }
+        const fix = parseFloat(item.VFreightFix ?? item.fixed_rate ?? 0);
+        const vari = parseFloat(item.VFreightVariable ?? item.additional_rate_per_km ?? 0);
+        const extra = parseFloat(resolveRowValue(item, 'ExtraKM') || 0);
+        const toll = parseFloat(item.TollExpenses ?? item.toll ?? 0);
+        const park = parseFloat(item.ParkingCharges ?? item.parking ?? 0);
+        const load = parseFloat(item.LoadingCharges ?? item.fixed_charges_loading ?? 0);
+        const unload = parseFloat(item.UnloadingCharges ?? item.fixed_charges_unloading ?? 0);
+        const other = parseFloat(item.OtherCharges ?? 0);
+        const handling = parseFloat(item.HandlingCharges ?? item.handling_charges ?? 0);
+        const sum = fix + (extra * vari) + toll + park + load + unload + other + handling;
+        if (sum > 0) return sum.toFixed(2);
+        break;
+      }
+      default:
+        break;
+    }
+
+    // Try finding key in item ignoring casing and underscores
+    for (const k of Object.keys(item)) {
+      if (k.toLowerCase().replace(/[^a-z0-9]/g, '') === lowerKey) {
+        if (item[k] !== undefined && item[k] !== null && item[k] !== '') {
+          return item[k];
+        }
+      }
+    }
+
+    return '';
+  };
+
   // Helper to format values for Excel export
   const formatCellValue = (val, key) => {
     if (val === null || val === undefined || val === '') return '';
@@ -171,12 +338,30 @@ const ExportColumnModal = ({
       workbook.creator = 'Cogentes TMS';
       workbook.created = new Date();
 
+      // Adhoc-only keys that should not appear as empty columns in Fixed sheet
+      const ADHOC_ONLY_KEYS = new Set([
+        'advancerequestno', 'advancetopaid', 'advanceapprovedamount', 'advanceapprovedby',
+        'advancepaidamount', 'advancepaidmode', 'advancepaiddate', 'advancepaidby',
+        'employeedetailsadvance', 'advancerequisitiondate', 'balancerequisitiondate',
+        'balancetobepaid', 'balancepaidamount', 'variance', 'balancepaiddate',
+        'balancepaidby', 'employeedetailsbalance',
+        'vehiclenumbers', 'vehicletypes', 'vendornames', 'vendornumbers',
+        'drivernames', 'drivernumbers', 'drivertype', 'vehicleownershiptype',
+        'extrakmcost', 'dcmcharges',
+        'noofcnsbs', 'noofcnsbs351to551', 'noofcnsbs551andabove',
+        'noofcn_sbs', 'noofcn_sbs_351_551', 'noofcn_sbs_above_551'
+      ]);
+
+      const FIXED_ONLY_KEYS = new Set([
+        'fixvehicleno', 'shift'
+      ]);
+
       // Function to build and style a worksheet
-      const populateWorksheet = (worksheetName, sheetRows) => {
+      const populateWorksheet = (worksheetName, sheetRows, sheetCols = activeColumns) => {
         const worksheet = workbook.addWorksheet(worksheetName);
 
         // Define worksheet columns
-        worksheet.columns = activeColumns.map(col => {
+        worksheet.columns = sheetCols.map(col => {
           const headerText = typeof col.label === 'string' ? col.label : col.key;
           return {
             header: headerText,
@@ -190,7 +375,7 @@ const ExportColumnModal = ({
         headerRow.height = 30;
         headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-        activeColumns.forEach((col, idx) => {
+        sheetCols.forEach((col, idx) => {
           const cell = headerRow.getCell(idx + 1);
           const mandatory = isColumnMandatory(col);
 
@@ -229,11 +414,11 @@ const ExportColumnModal = ({
         // Add data rows
         sheetRows.forEach((item, index) => {
           const rowData = {};
-          activeColumns.forEach(col => {
+          sheetCols.forEach(col => {
             if (col.isSerialNumber || col.key === '__serial_number__' || col.key === 'SerialNumber') {
               rowData[col.key] = index + 1;
             } else {
-              const rawVal = item[col.key];
+              const rawVal = resolveRowValue(item, col.key);
               rowData[col.key] = formatCellValue(rawVal, col.key);
             }
           });
@@ -289,11 +474,21 @@ const ExportColumnModal = ({
           return t !== 'fixed';
         });
 
-        // Create both 'Fixed' and 'Adhoc' sheets
-        populateWorksheet('Fixed', fixedRows);
-        populateWorksheet('Adhoc', adhocRows);
+        const fixedCols = activeColumns.filter(c => {
+          const normKey = String(c.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          return !ADHOC_ONLY_KEYS.has(normKey);
+        });
+
+        const adhocCols = activeColumns.filter(c => {
+          const normKey = String(c.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          return !FIXED_ONLY_KEYS.has(normKey);
+        });
+
+        // Create both 'Fixed' and 'Adhoc' sheets with their respective columns
+        populateWorksheet('Fixed', fixedRows, fixedCols);
+        populateWorksheet('Adhoc', adhocRows, adhocCols);
       } else {
-        populateWorksheet(sheetName || 'Data', data);
+        populateWorksheet(sheetName || 'Data', data, activeColumns);
       }
 
       // Write to buffer and trigger download

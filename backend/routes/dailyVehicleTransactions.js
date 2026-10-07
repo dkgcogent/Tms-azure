@@ -280,19 +280,71 @@ module.exports = (pool) => {
       const fixedQuery = `
         SELECT
           ft.*,
-COALESCE(ft.customer, ft.CompanyName, c.MasterCustomerName, c.Name, 'Unknown Customer') as CustomerName,
-
+          COALESCE(ft.customer, ft.CompanyName, c.MasterCustomerName, c.Name, 'Unknown Customer') as CustomerName,
+          COALESCE(ft.CompanyName, c.Name, c.MasterCustomerName) as CompanyName,
+          COALESCE(ft.GSTNo, c.GSTNo, 'N/A') as GSTNo,
           COALESCE(ft.GSTNo, c.GSTNo, 'N/A') as CustomerGSTNo,
+          COALESCE(ft.VehicleNumber, v.VehicleRegistrationNo) as VehicleNumber,
           v.VehicleRegistrationNo,
-          v.VehicleType,
+          COALESCE(ft.VehicleType, v.VehicleType) as VehicleType,
           COALESCE(ft.DriverName, d.DriverName) as DriverName,
           COALESCE(ft.DriverNumber, d.DriverMobileNo) as DriverNumber,
+          COALESCE(ft.DriverAadharNumber, ft.DriverAadharDoc) as DriverAadharNumber,
+          COALESCE(ft.DriverLicenceNumber, d.DriverLicenceNo) as DriverLicenceNumber,
           COALESCE(ft.VendorName, vend.VendorName) as VendorName,
-          COALESCE(ft.VendorNumber, vend.VendorCode) as VendorNumber,
-COALESCE(ft.ProjectName, p.ProjectName) as ProjectName,
-
+          COALESCE(ft.VendorNumber, vend.VendorMobileNo) as VendorNumber,
+          COALESCE(vend.VendorCode, ft.VendorNumber) as VendorCode,
+          COALESCE(ft.ProjectName, p.ProjectName) as ProjectName,
+          COALESCE(ft.Location, p.Location, c.CustomerCity) as Location,
+          COALESCE(ft.CustomerSite, p.CustomerSite) as CustomerSite,
+          COALESCE(p.State, c.CustomerState) as State,
+          COALESCE(ft.ReplacementDriverID, rd.DriverID) as ReplacementDriverID,
           COALESCE(ft.ReplacementDriverName, rd.DriverName) as ReplacementDriverName,
           COALESCE(ft.ReplacementDriverNo, rd.DriverMobileNo) as ReplacementDriverNo,
+
+          -- Time field fallbacks
+          COALESCE(ft.ArrivalTimeAtHub, ft.VehicleReportingAtHub) as ArrivalTimeAtHub,
+          COALESCE(ft.InTimeByCust, ft.VehicleEntryInHub) as InTimeByCust,
+          COALESCE(ft.OutTimeFromHub, ft.OutTimeFrom, ft.VehicleOutFromHubFinal) as OutTimeFromHub,
+          COALESCE(ft.OutTimeFrom, ft.OutTimeFromHub, ft.VehicleOutFromHubFinal) as OutTimeFrom,
+          COALESCE(ft.ReturnReportingTime, ft.VehicleReturnAtHub) as ReturnReportingTime,
+          COALESCE(ft.VehicleReportingAtHub, ft.ArrivalTimeAtHub) as VehicleReportingAtHub,
+          COALESCE(ft.VehicleEntryInHub, ft.InTimeByCust) as VehicleEntryInHub,
+          COALESCE(ft.VehicleReturnAtHub, ft.ReturnReportingTime) as VehicleReturnAtHub,
+          COALESCE(ft.VehicleOutFromHubFinal, ft.OutTimeFromHub, ft.OutTimeFrom) as VehicleOutFromHubFinal,
+
+          -- Calculated KM & Duty Hours
+          CASE WHEN ft.ClosingKM IS NOT NULL AND ft.OpeningKM IS NOT NULL THEN ROUND(CAST(ft.ClosingKM AS DECIMAL(10,2)) - CAST(ft.OpeningKM AS DECIMAL(10,2)), 2) ELSE NULL END as TotalKM,
+          COALESCE(ft.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) as FixKm,
+          COALESCE(ft.VFreightFix, cc.fixed_rate, vc.fixed_rate) as VFreightFix,
+          COALESCE(ft.VFreightVariable, cc.additional_rate_per_km, vc.additional_rate_per_km) as VFreightVariable,
+          CASE 
+            WHEN ft.ClosingKM IS NOT NULL AND ft.OpeningKM IS NOT NULL AND COALESCE(ft.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) IS NOT NULL 
+            THEN GREATEST(0, ROUND((CAST(ft.ClosingKM AS DECIMAL(10,2)) - CAST(ft.OpeningKM AS DECIMAL(10,2))) - CAST(COALESCE(ft.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) AS DECIMAL(10,2)), 2))
+            ELSE NULL END as ExtraKM,
+          COALESCE(ft.TotalDutyHours, CASE 
+            WHEN COALESCE(ft.VehicleReportingAtHub, ft.ArrivalTimeAtHub) IS NOT NULL AND COALESCE(ft.VehicleOutFromHubFinal, ft.OutTimeFromHub, ft.OutTimeFrom) IS NOT NULL
+            THEN ROUND(TIMESTAMPDIFF(MINUTE, 
+              STR_TO_DATE(CONCAT('2000-01-01 ', COALESCE(ft.VehicleReportingAtHub, ft.ArrivalTimeAtHub)), '%Y-%m-%d %H:%i:%s'),
+              STR_TO_DATE(CONCAT('2000-01-01 ', COALESCE(ft.VehicleOutFromHubFinal, ft.OutTimeFromHub, ft.OutTimeFrom)), '%Y-%m-%d %H:%i:%s')
+            ) / 60.0, 2)
+            ELSE NULL END) as TotalDutyHours,
+
+          -- Delivery / Shipment aliases
+          COALESCE(ft.TotalDeliveries, ft.TotalShipmentsForDeliveries) as TotalDeliveries,
+          COALESCE(ft.TotalDeliveriesAttempted, ft.TotalShipmentDeliveriesAttempted) as TotalDeliveriesAttempted,
+          COALESCE(ft.TotalDeliveriesDone, ft.TotalShipmentDeliveriesDone) as TotalDeliveriesDone,
+          COALESCE(ft.TotalShipmentsForDeliveries, ft.TotalDeliveries) as TotalShipmentsForDeliveries,
+          COALESCE(ft.TotalShipmentDeliveriesAttempted, ft.TotalDeliveriesAttempted) as TotalShipmentDeliveriesAttempted,
+          COALESCE(ft.TotalShipmentDeliveriesDone, ft.TotalDeliveriesDone) as TotalShipmentDeliveriesDone,
+
+          -- Commercial Charges
+          COALESCE(ft.TollExpenses, cc.toll, vc.toll) as TollExpenses,
+          COALESCE(ft.ParkingCharges, cc.parking, vc.parking) as ParkingCharges,
+          COALESCE(ft.LoadingCharges, cc.fixed_charges_loading, vc.fixed_charges_loading) as LoadingCharges,
+          COALESCE(ft.UnloadingCharges, cc.fixed_charges_unloading, vc.fixed_charges_unloading) as UnloadingCharges,
+          COALESCE(ft.HandlingCharges, cc.handling_charges, vc.handling_charges) as HandlingCharges,
+
           -- Handle multiple vehicles display
           CASE
             WHEN ft.VehicleIDs IS NOT NULL THEN
@@ -312,23 +364,77 @@ COALESCE(ft.ProjectName, p.ProjectName) as ProjectName,
         LEFT JOIN vendor vend ON ft.VendorID = vend.VendorID
         LEFT JOIN project p ON ft.ProjectID = p.ProjectID
         LEFT JOIN driver rd ON ft.ReplacementDriverID = rd.DriverID
+        LEFT JOIN customer_commercial cc ON ft.customer_commercial_id = cc.id
+        LEFT JOIN vendor_commercial vc ON ft.vendor_commercial_id = vc.id
         ${fixedWhereClause}
       `;
 
       const adhocQuery = `
         SELECT
           at.*,
-COALESCE(at.CompanyName, c.MasterCustomerName, c.Name, 'Unknown Customer') as CustomerName,
+          COALESCE(at.CompanyName, c.MasterCustomerName, c.Name, 'Unknown Customer') as CustomerName,
+          COALESCE(at.CompanyName, c.Name, c.MasterCustomerName) as CompanyName,
+          COALESCE(at.GSTNo, c.GSTNo, 'N/A') as GSTNo,
           COALESCE(at.GSTNo, c.GSTNo, 'N/A') as CustomerGSTNo,
           COALESCE(at.ProjectName, p.ProjectName) as ProjectName,
-
+          COALESCE(at.Location, p.Location, c.CustomerCity) as Location,
+          COALESCE(at.CustomerSite, at.CustSite, p.CustomerSite) as CustomerSite,
+          COALESCE(at.State, p.State, c.CustomerState) as State,
           at.VehicleNumber as VehicleRegistrationNo,
           at.VehicleType,
           at.DriverName,
           at.DriverNumber,
+          at.DriverAadharNumber,
+          at.DriverLicenceNumber,
           at.VendorName,
           at.VendorNumber,
-          NULL as ReplacementDriverName,
+          COALESCE(at.VendorCode, vend.VendorCode) as VendorCode,
+          COALESCE(at.ReplacementDriverName, rd.DriverName) as ReplacementDriverName,
+          COALESCE(at.ReplacementDriverNo, rd.DriverMobileNo) as ReplacementDriverNo,
+
+          -- Time field fallbacks
+          COALESCE(at.ArrivalTimeAtHub, at.VehicleReportingAtHub) as ArrivalTimeAtHub,
+          COALESCE(at.InTimeByCust, at.VehicleEntryInHub) as InTimeByCust,
+          COALESCE(at.OutTimeFromHub, at.OutTimeFrom, at.VehicleOutFromHubFinal) as OutTimeFromHub,
+          COALESCE(at.OutTimeFrom, at.OutTimeFromHub, at.VehicleOutFromHubFinal) as OutTimeFrom,
+          COALESCE(at.ReturnReportingTime, at.VehicleReturnAtHub) as ReturnReportingTime,
+          COALESCE(at.VehicleReportingAtHub, at.ArrivalTimeAtHub) as VehicleReportingAtHub,
+          COALESCE(at.VehicleEntryInHub, at.InTimeByCust) as VehicleEntryInHub,
+          COALESCE(at.VehicleReturnAtHub, at.ReturnReportingTime) as VehicleReturnAtHub,
+          COALESCE(at.VehicleOutFromHubFinal, at.OutTimeFromHub, at.OutTimeFrom) as VehicleOutFromHubFinal,
+
+          -- Calculated KM & Duty Hours
+          CASE WHEN at.ClosingKM IS NOT NULL AND at.OpeningKM IS NOT NULL THEN ROUND(CAST(at.ClosingKM AS DECIMAL(10,2)) - CAST(at.OpeningKM AS DECIMAL(10,2)), 2) ELSE NULL END as TotalKM,
+          COALESCE(at.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) as FixKm,
+          COALESCE(at.VFreightFix, cc.fixed_rate, vc.fixed_rate) as VFreightFix,
+          COALESCE(at.VFreightVariable, cc.additional_rate_per_km, vc.additional_rate_per_km) as VFreightVariable,
+          COALESCE(at.ExtraKM, CASE 
+            WHEN at.ClosingKM IS NOT NULL AND at.OpeningKM IS NOT NULL AND COALESCE(at.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) IS NOT NULL 
+            THEN GREATEST(0, ROUND((CAST(at.ClosingKM AS DECIMAL(10,2)) - CAST(at.OpeningKM AS DECIMAL(10,2))) - CAST(COALESCE(at.FixKm, cc.km_include_in_fix_rate, vc.km_include_in_fix_rate) AS DECIMAL(10,2)), 2))
+            ELSE NULL END) as ExtraKM,
+          COALESCE(at.TotalDutyHours, CASE 
+            WHEN COALESCE(at.VehicleReportingAtHub, at.ArrivalTimeAtHub) IS NOT NULL AND COALESCE(at.VehicleOutFromHubFinal, at.OutTimeFromHub, at.OutTimeFrom) IS NOT NULL
+            THEN ROUND(TIMESTAMPDIFF(MINUTE, 
+              STR_TO_DATE(CONCAT('2000-01-01 ', COALESCE(at.VehicleReportingAtHub, at.ArrivalTimeAtHub)), '%Y-%m-%d %H:%i:%s'),
+              STR_TO_DATE(CONCAT('2000-01-01 ', COALESCE(at.VehicleOutFromHubFinal, at.OutTimeFromHub, at.OutTimeFrom)), '%Y-%m-%d %H:%i:%s')
+            ) / 60.0, 2)
+            ELSE NULL END) as TotalDutyHours,
+
+          -- Delivery / Shipment aliases
+          at.TotalShipmentsForDeliveries as TotalDeliveries,
+          at.TotalShipmentDeliveriesAttempted as TotalDeliveriesAttempted,
+          at.TotalShipmentDeliveriesDone as TotalDeliveriesDone,
+          at.TotalShipmentsForDeliveries,
+          at.TotalShipmentDeliveriesAttempted,
+          at.TotalShipmentDeliveriesDone,
+
+          -- Commercial Charges
+          COALESCE(at.TollExpenses, cc.toll, vc.toll) as TollExpenses,
+          COALESCE(at.ParkingCharges, cc.parking, vc.parking) as ParkingCharges,
+          COALESCE(at.LoadingCharges, cc.fixed_charges_loading, vc.fixed_charges_loading) as LoadingCharges,
+          COALESCE(at.UnloadingCharges, cc.fixed_charges_unloading, vc.fixed_charges_unloading) as UnloadingCharges,
+          COALESCE(cc.handling_charges, vc.handling_charges) as HandlingCharges,
+
           -- Handle multiple vehicles display for adhoc
           CASE
             WHEN at.VehicleNumbers IS NOT NULL THEN
@@ -344,6 +450,10 @@ COALESCE(at.CompanyName, c.MasterCustomerName, c.Name, 'Unknown Customer') as Cu
         FROM adhoc_transactions at
         LEFT JOIN customer c ON at.CustomerID = c.CustomerID
         LEFT JOIN project p ON at.ProjectID = p.ProjectID
+        LEFT JOIN vendor vend ON at.VendorID = vend.VendorID
+        LEFT JOIN driver rd ON at.ReplacementDriverNo = rd.DriverMobileNo
+        LEFT JOIN customer_commercial cc ON at.customer_commercial_id = cc.id
+        LEFT JOIN vendor_commercial vc ON at.vendor_commercial_id = vc.id
         ${adhocWhereClause}
       `;
 
