@@ -11,7 +11,7 @@ import {
 import { buildLegacyUser, invalidateHrmsProfile } from '../adapters';
 import { writeAudit, type AuditEntry } from '../audit/auditService';
 import { syncLegacyPasswords } from './legacySync';
-import { generateTempPassword, hashPassword } from '../auth/passwords';
+import { hashPassword, issueTempPassword } from '../auth/passwords';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import { invalidateAccess } from '../rbac/permissionCache';
 import type { SuiteAccess } from '../types';
@@ -302,7 +302,7 @@ export async function createUser(input: CreateUserInput, actor: SuiteAccess, ctx
   assertAssignable(input.roles, actor);
   const email = input.email.trim().toLowerCase();
   const username = input.username?.trim() || null;
-  const tempPassword = input.password ? null : generateTempPassword();
+  const tempPassword = input.password ? null : issueTempPassword();
   const hash = await hashPassword(input.password || tempPassword!);
 
   const id = await withTransaction(async (conn) => {
@@ -392,7 +392,7 @@ export async function setUserRoles(id: number, roles: ModuleRole[], hrmsEmployee
 }
 
 export async function resetPassword(id: number, actor: SuiteAccess, ctx: Ctx) {
-  const tempPassword = generateTempPassword();
+  const tempPassword = issueTempPassword();
   const hash = await hashPassword(tempPassword);
   await withTransaction(async (conn) => {
     const target = await getSuiteUser(id, conn);

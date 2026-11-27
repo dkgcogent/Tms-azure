@@ -18,7 +18,19 @@ export const passwordPolicy = z
   .regex(/[A-Za-z]/, 'Include at least one letter')
   .regex(/[0-9]/, 'Include at least one number');
 
-/** Temporary password shown once to the admin; the user must change it at first login. */
+/**
+ * Temporary password an admin hands out when creating a user or resetting a password. The user must change it
+ * at first sign-in. Owner's choice (2026-11-27): a fixed value from env SUITE_TEMP_PASSWORD; when unset, a random
+ * one-off password. The value lives only in .env / Vercel settings, never in code.
+ * Risk accepted by the owner: anyone who knows the fixed value can sign in to a freshly created/reset account
+ * until that user changes it.
+ */
+export function issueTempPassword(): string {
+  const fixed = process.env.SUITE_TEMP_PASSWORD?.trim();
+  return fixed ? fixed : generateTempPassword();
+}
+
+/** Random temporary password (also used where an unusable placeholder hash is needed). */
 export function generateTempPassword(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
   const bytes = crypto.randomBytes(12);
