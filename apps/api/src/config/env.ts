@@ -4,8 +4,9 @@ import { z } from 'zod';
 
 // ONE env file for the whole suite: <repo>/.env (API, all modules, and the web app via Vite envDir).
 // Works no matter which folder the process starts in (npm -w runs from apps/api). On Vercel there is no file;
-// variables come from the project settings. Existing process variables win (dotenv default).
-dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
+// variables come from the project settings. Values in .env WIN over machine-wide variables (override: true), so a
+// stale Windows system variable (e.g. an old AZURE_STORAGE_CONNECTION_STRING) cannot break local runs.
+dotenv.config({ path: path.resolve(__dirname, '../../../../.env'), override: true });
 
 const bool = z
   .string()
