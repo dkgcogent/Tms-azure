@@ -407,3 +407,24 @@ export async function resetPassword(id: number, actor: SuiteAccess, ctx: Ctx) {
   invalidateAccess(id);
   return { tempPassword };
 }
+
+/**
+ * Admin sets a chosen password for a user (owner request 2026-11-27). Same rules as resetPassword: only a Super Admin
+ * may change a Super Admin; the old TMS/HRMS/Finance login rows get the same hash; audited. Passwords are never
+ * readable afterwards (bcrypt), so the admin tells the user the value they typed.
+ */
+export async function setPassword(id: number, password: string, actor: SuiteAccess, ctx: Ctx) {
+  const hash = await hashPassword(password);
+  await withTransaction(async (conn) => {
+    const target = await getSuiteUser(id, conn);
+    if (target.roles.some((r) => r.role === 'Super Admin') && !actor.superAdmin) throw forbidden('Only a Super Admin can change a Super Admin password');
+    await conn.query(
+      `UPDATE central_users SET password_hash = ?, must_reset_password = 0, password_source = 'suite_admin_set' WHERE id = ?`,
+      [hash, id],
+    );
+    await syncLegacyPasswords(conn, id, hash);
+    await writeAudit({ ...ctx, module: 'suite', action: 'password_set', entity: 'central_users', entityId: id, details: 'Password set by administrator' }, conn);
+  });
+  invalidateAccess(id);
+  return { changed: true };
+}

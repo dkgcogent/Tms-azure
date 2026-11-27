@@ -11,6 +11,9 @@ export const usersService = {
   setRoles: (id: number, roles: ModuleRole[], hrmsEmployeeId?: number | null) =>
     httpData<SuiteUser>(`/api/suite/users/${id}/roles`, { method: 'PUT', body: { roles, hrmsEmployeeId } }),
   resetPassword: (id: number) => httpData<{ tempPassword: string }>(`/api/suite/users/${id}/reset-password`, { method: 'POST' }),
+  /** Admin sets a chosen password (it cannot be read back later). */
+  setPassword: (id: number, password: string) =>
+    httpData<{ changed: boolean }>(`/api/suite/users/${id}/set-password`, { method: 'POST', body: { password } }),
   rolesCatalogue: () => httpData<RolesCatalogue>('/api/suite/roles'),
   hrmsEmployees: (q: string) => httpData<HrmsEmployeeOption[]>('/api/suite/hrms-employees', { query: { q } }),
 };

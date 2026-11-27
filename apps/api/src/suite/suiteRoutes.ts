@@ -7,7 +7,8 @@ import { auditContext } from './audit/auditService';
 import { asyncHandler, validate } from './errors';
 import { authenticate } from './rbac/authenticate';
 import { requirePermission } from './rbac/requirePermission';
-import { createUser, getSuiteUser, listUsers, meResponse, resetPassword, setUserRoles, updateUser } from './users/userService';
+import { createUser, getSuiteUser, listUsers, meResponse, resetPassword, setPassword, setUserRoles, updateUser } from './users/userService';
+import { passwordPolicy } from './auth/passwords';
 
 const router = Router();
 router.use(authenticate);
@@ -105,6 +106,14 @@ router.post('/users/:id/reset-password', requirePermission('suite.user.edit'), v
   res.json({ success: true, data: await resetPassword(Number(req.params.id), req.suiteUser!, auditContext(req)) });
 }));
 
+// Admin sets a chosen password for a user (cannot be read back later; bcrypt).
+router.post('/users/:id/set-password', requirePermission('suite.user.edit'), validate({
+  params: idParams,
+  body: z.object({ password: passwordPolicy }),
+}), asyncHandler(async (req, res) => {
+  res.locals.auditHandled = true;
+  res.json({ success: true, data: await setPassword(Number(req.params.id), req.body.password, req.suiteUser!, auditContext(req)) });
+}));
 // HRMS employees that have no login yet (for linking when granting HRMS access)
 router.get('/hrms-employees', requirePermission('suite.user.create', 'suite.role.edit'), validate({
   query: z.object({ q: z.string().trim().max(100).optional() }),
