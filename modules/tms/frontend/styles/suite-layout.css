@@ -1,0 +1,10 @@
+/* SUITE CHANGE (phase 4): fit the old TMS layout inside the suite shell. The old TMS files are unchanged.
+   The TMS sidebar (.navbar, position: fixed; top: 0; height: 100vh) covered the suite header. Start it below the
+   header instead. `.navbar.navbar` (2 classes) wins over the legacy `.navbar` rule whatever the load order.
+   Below 1024px the old CSS already makes the navbar a normal (non-fixed) bar, so nothing to change there. */
+@media (min-width: 1025px) {
+  .navbar.navbar {
+    top: var(--s-header-h, 64px);
+    height: calc(100vh - var(--s-header-h, 64px));
+  }
+}

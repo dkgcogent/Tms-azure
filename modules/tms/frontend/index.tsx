@@ -7,6 +7,7 @@ import './authBridge'; // MUST stay first: patches axios/fetch before any TMS co
 import { useAuth } from '@/features/auth';
 import TmsApp, { setSession } from '@tms/legacy/AppRoutes';
 import '@tms/legacy/index.css';
+import './styles/suite-layout.css';
 
 export default function TmsModule() {
   const suite = useAuth();
