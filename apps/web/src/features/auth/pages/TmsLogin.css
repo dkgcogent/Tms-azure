@@ -38,21 +38,10 @@
   max-width: 420px;
   padding: 40px;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 14px;
   box-shadow: 0 24px 48px -16px rgba(10, 12, 14, 0.45), 0 2px 6px rgba(10, 12, 14, 0.12);
   overflow: hidden;
   animation: tmsLogin_enter 320ms var(--ease) both;
-}
-
-/* Signature: a lane marking along the top edge */
-.tms-login .login-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, var(--accent) 0 20px, transparent 20px 32px);
 }
 
 .tms-login .login-header {
@@ -72,7 +61,7 @@
 
 .tms-login .login-header h1 {
   margin: 0 0 6px;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   letter-spacing: -0.01em;
   line-height: 1.25;
   font-weight: 600;
@@ -106,14 +95,14 @@
 .tms-login .form-input {
   width: 100%;
   box-sizing: border-box;
-  height: 48px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 12px;
   font: inherit;
   font-size: 0.9375rem;
   color: var(--ink);
-  background: #f5f6f8;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(22, 25, 29, 0.18);
+  border-radius: 8px;
   transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 
@@ -127,8 +116,8 @@
 
 .tms-login .toggle-btn {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   height: 36px;
   padding: 0 12px;
   font: inherit;
@@ -157,7 +146,7 @@
 }
 
 .tms-login .form-input:hover {
-  border-color: rgba(22, 25, 29, 0.24);
+  border-color: rgba(22, 25, 29, 0.32);
 }
 
 .tms-login .form-input:focus {
@@ -180,7 +169,7 @@
   color: var(--danger);
   background: var(--danger-bg);
   border: 1px solid rgba(180, 35, 24, 0.2);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .tms-login .error-icon {
@@ -196,7 +185,7 @@
 }
 
 .tms-login .login-btn {
-  height: 48px;
+  height: 44px;
   margin-top: 4px;
   font: inherit;
   font-size: 0.9375rem;
@@ -204,7 +193,7 @@
   color: #ffffff;
   background: var(--accent);
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   transition: background-color 150ms var(--ease), transform 100ms var(--ease);
 }
@@ -229,6 +218,23 @@
 
 .tms-login .login-footer {
   margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.tms-login .login-secure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px !important;
+  font-weight: 500;
+  color: var(--ink-2) !important;
+}
+
+.tms-login .login-secure svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
 .tms-login .login-footer p {

@@ -48,7 +48,7 @@ export function LoginPage() {
         <div className="login-card">
           <div className="login-header">
             <img src={logo} alt="Cogent" className="login-logo" />
-            <h1>Sign in</h1>
+            <h1>Sign in to Cogent</h1>
             <p>Transport, HRMS and Finance with one account</p>
           </div>
 
@@ -73,7 +73,7 @@ export function LoginPage() {
                 type="text"
                 autoComplete="username"
                 autoFocus
-                placeholder="name@company.com or CLPL/2026/001"
+                placeholder="you@company.com"
                 className="form-input"
                 aria-invalid={!!formState.errors.login}
                 {...register('login', { onChange: () => error && setError(null) })}
@@ -103,6 +103,13 @@ export function LoginPage() {
             </button>
 
             <div className="login-footer">
+              <p className="login-secure">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                Authorised Cogent staff only
+              </p>
               <p>Forgot your password? Ask your administrator to reset it.</p>
             </div>
           </form>
