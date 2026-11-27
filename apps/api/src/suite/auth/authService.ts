@@ -32,7 +32,28 @@ export async function login(loginId: string, password: string, ctx: Ctx): Promis
     throw unauthorized(INVALID);
   }
 
-  const ok = await verifyPassword(password, row.password_hash);
+  let ok = await verifyPassword(password, row.password_hash);
+  let viaLegacy = false;
+  if (!ok) {
+    // Same credentials as before the merge: someone who had BOTH a TMS/Finance and an HRMS account with different
+    // passwords was merged into one login carrying only one of them. Also accept the password of any old account
+    // linked to THIS person (user_id_map). After a password change in the suite all linked rows share one hash.
+    const [legacy] = await pool.query<RowDataPacket[]>(
+      `SELECT u.password_hash FROM user_id_map m JOIN users u ON u.id = m.old_user_id
+        WHERE m.central_user_id = ? AND m.source_table = 'users'
+       UNION
+       SELECT h.password_hash FROM user_id_map m JOIN hrms_users h ON h.id = m.old_user_id
+        WHERE m.central_user_id = ? AND m.source_table = 'hrms_users'`,
+      [row.id, row.id],
+    );
+    for (const l of legacy) {
+      if (l.password_hash && l.password_hash !== row.password_hash && (await verifyPassword(password, l.password_hash))) {
+        ok = true;
+        viaLegacy = true;
+        break;
+      }
+    }
+  }
   if (!ok) {
     await writeAudit({ ...ctx, actorId: row.id, module: 'suite', action: 'login_failed', entity: 'auth', entityId: row.id, details: { reason: 'bad_password' } });
     throw unauthorized(INVALID);
@@ -47,7 +68,16 @@ export async function login(loginId: string, password: string, ctx: Ctx): Promis
   const access = await getAccess(row.id);
   if (!access) throw unauthorized(INVALID);
 
-  await writeAudit({ ...ctx, actorId: access.id, actorRole: access.roleCodes.join(',').slice(0, 50), module: 'suite', action: 'login', entity: 'auth', entityId: access.id });
+  await writeAudit({
+    ...ctx,
+    actorId: access.id,
+    actorRole: access.roleCodes.join(',').slice(0, 50),
+    module: 'suite',
+    action: 'login',
+    entity: 'auth',
+    entityId: access.id,
+    details: viaLegacy ? { via: 'linked_legacy_password' } : undefined,
+  });
 
   const user = await getSuiteUser(access.id);
   return { token: signToken(access), user };
