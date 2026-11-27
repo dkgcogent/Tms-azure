@@ -48,8 +48,8 @@ export function LoginPage() {
         <div className="login-card">
           <div className="login-header">
             <img src={logo} alt="Cogent" className="login-logo" />
-            <h1>Sign in to Cogent</h1>
-            <p>Transport, HRMS and Finance with one account</p>
+            <h1>Welcome to Cogent</h1>
+            <p>Sign in to manage your trips, team and finances in one place.</p>
           </div>
 
           <form onSubmit={onSubmit} className="login-form" noValidate>
