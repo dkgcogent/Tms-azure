@@ -1,13 +1,15 @@
-/* Suite login, based on the old TMS login (Tms-azure/src/routes/Login.css): same truck photo, logo and fields.
-   Unslopped: solid card instead of heavy glass, one accent (the logo blue), no gradients, glows, text halos,
-   colour washes or looping motion. Everything is scoped to .tms-login so it cannot affect the rest of the suite. */
+/* Suite login: split screen. Left = the TMS truck photo (from the old TMS login), right = a full-height sign-in
+   panel. One accent (cogentes logo blue), neutral greys, no gradients/glass/glows/looping motion.
+   Everything is scoped to .tms-login so it cannot affect the rest of the suite. */
 
 .tms-login {
-  --ink: #16191d;
+  --ink: #111418;
   --ink-2: #4a515b;
   --ink-3: #6b737e;
-  --line: rgba(22, 25, 29, 0.12);
+  --line: rgba(17, 20, 24, 0.12);
+  --line-strong: rgba(17, 20, 24, 0.24);
   --surface: #ffffff;
+  --field: #f6f7f9;
   --accent: #1f4f9e; /* cogentes logo blue */
   --accent-hover: #193f80;
   --danger: #b42318;
@@ -16,73 +18,112 @@
   font-family: inherit;
 }
 
-/* The photo is the moment: full bleed, a neutral scrim only on the right where the card sits */
 .tms-login .login-container {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 32px max(32px, 8vw) 32px 32px;
+  background: var(--surface);
+}
+
+/* ---------- left: the photo ---------- */
+.tms-login .login-visual {
+  position: relative;
+  overflow: hidden;
   background:
-    linear-gradient(90deg, rgba(10, 12, 14, 0) 35%, rgba(10, 12, 14, 0.45) 100%),
     url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')
       center / cover no-repeat,
     #1d2733;
 }
 
-.tms-login .login-card {
-  position: relative;
-  width: 100%;
-  max-width: 400px;
-  padding: 32px;
-  background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 24px 48px -16px rgba(10, 12, 14, 0.45), 0 2px 6px rgba(10, 12, 14, 0.12);
-  overflow: hidden;
-  animation: tmsLogin_enter 320ms var(--ease) both;
-}
-
-/* Signature: a lane marking along the top edge */
-.tms-login .login-card::before {
+/* neutral scrim at the bottom only, so the caption reads */
+.tms-login .login-visual::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: repeating-linear-gradient(90deg, var(--accent) 0 24px, transparent 24px 40px);
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(8, 10, 12, 0) 0%, rgba(8, 10, 12, 0.6) 100%);
 }
 
-.tms-login .login-header {
-  margin-bottom: 24px;
+.tms-login .login-caption {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 48px;
+  z-index: 1;
+  max-width: 520px;
+  color: #ffffff;
+}
+
+.tms-login .login-caption h2 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tms-login .login-caption p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Signature: a lane marking under the caption */
+.tms-login .lane {
+  display: block;
+  width: 120px;
+  height: 3px;
+  margin-bottom: 20px;
+  background: repeating-linear-gradient(90deg, #ffffff 0 20px, transparent 20px 32px);
+  opacity: 0.9;
+}
+
+/* ---------- right: the sign-in panel ---------- */
+.tms-login .login-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 56px;
+  background: var(--surface);
 }
 
 .tms-login .login-logo {
   display: block;
-  height: 40px;
+  height: 36px;
   width: auto;
-  margin-bottom: 24px;
+}
+
+.tms-login .login-card {
+  width: 100%;
+  max-width: 380px;
+  margin: auto 0;
+  padding: 48px 0;
+  animation: tmsLogin_enter 320ms var(--ease) both;
+}
+
+.tms-login .login-header {
+  margin-bottom: 32px;
 }
 
 .tms-login .login-header h1 {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-  line-height: 1.25;
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  line-height: 1.2;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .tms-login .login-header p {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--ink-2);
 }
 
 .tms-login .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .tms-login .form-group {
@@ -97,16 +138,25 @@
   color: var(--ink);
 }
 
+.tms-login .field {
+  position: relative;
+}
+
 .tms-login .form-input {
-  height: 44px;
-  padding: 0 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
   font: inherit;
   font-size: 0.9375rem;
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+  background: var(--field);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+
+.tms-login .field .form-input {
+  padding-right: 72px;
 }
 
 .tms-login .form-input::placeholder {
@@ -114,36 +164,66 @@
 }
 
 .tms-login .form-input:hover {
-  border-color: rgba(22, 25, 29, 0.24);
+  border-color: var(--line);
 }
 
 .tms-login .form-input:focus {
   outline: none;
+  background: var(--surface);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(31, 79, 158, 0.18);
+  box-shadow: 0 0 0 4px rgba(31, 79, 158, 0.14);
 }
 
 .tms-login .form-input[aria-invalid='true'] {
   border-color: var(--danger);
+  background: var(--surface);
+}
+
+.tms-login .toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  height: 36px;
+  padding: 0 12px;
+  transform: translateY(-50%);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.tms-login .toggle-btn:hover {
+  color: var(--ink);
+  background: rgba(17, 20, 24, 0.06);
+}
+
+.tms-login .toggle-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .tms-login .error-message {
   display: flex;
-  gap: 8px;
-  padding: 12px;
+  gap: 10px;
+  padding: 12px 14px;
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--danger);
   background: var(--danger-bg);
-  border: 1px solid rgba(180, 35, 24, 0.2);
-  border-radius: 8px;
+  border: 1px solid rgba(180, 35, 24, 0.18);
+  border-radius: 10px;
 }
 
 .tms-login .error-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
 }
 
 .tms-login .error-message strong {
@@ -152,15 +232,15 @@
 }
 
 .tms-login .login-btn {
-  height: 44px;
-  margin-top: 8px;
+  height: 48px;
+  margin-top: 4px;
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 500;
   color: #ffffff;
   background: var(--accent);
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 150ms var(--ease), transform 100ms var(--ease);
 }
@@ -185,14 +265,17 @@
 
 .tms-login .login-footer {
   margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
 .tms-login .login-footer p {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.tms-login .panel-foot {
+  font-size: 0.8125rem;
   color: var(--ink-3);
 }
 
@@ -213,19 +296,42 @@
   }
 }
 
-/* Small screens: card centred over the photo */
-@media (max-width: 720px) {
+/* Tablet: narrower panel */
+@media (max-width: 1100px) {
   .tms-login .login-container {
-    justify-content: center;
-    padding: 16px;
-    background:
-      linear-gradient(rgba(10, 12, 14, 0.35), rgba(10, 12, 14, 0.35)),
-      url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')
-        center / cover no-repeat,
-      #1d2733;
+    grid-template-columns: minmax(0, 1fr) 440px;
   }
+  .tms-login .login-panel {
+    padding: 32px 40px;
+  }
+  .tms-login .login-caption h2 {
+    font-size: 1.5rem;
+  }
+}
 
-  .tms-login .login-card {
+/* Phone: photo becomes a short banner on top, form below */
+@media (max-width: 760px) {
+  .tms-login .login-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: 200px 1fr;
+  }
+  .tms-login .login-caption {
+    left: 24px;
+    right: 24px;
+    bottom: 20px;
+  }
+  .tms-login .login-caption h2 {
+    font-size: 1.25rem;
+  }
+  .tms-login .login-caption p,
+  .tms-login .lane {
+    display: none;
+  }
+  .tms-login .login-panel {
     padding: 24px;
+  }
+  .tms-login .login-card {
+    max-width: none;
+    padding: 32px 0;
   }
 }
