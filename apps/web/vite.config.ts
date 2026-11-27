@@ -10,6 +10,8 @@ const APP_CHUNK =
 
 export default defineConfig({
   plugins: [react()],
+  // ONE env file for the whole suite: VITE_* variables are read from <repo>/.env (same file as the API).
+  envDir: '../..',
   resolve: {
     // Module code sits outside apps/web, so bare imports would otherwise resolve from the repo-root node_modules
     // (which holds a different React). Force ONE copy of React/router for shell + all modules.

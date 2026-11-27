@@ -1,7 +1,11 @@
 import dotenv from 'dotenv';
+import path from 'path';
 import { z } from 'zod';
 
-dotenv.config();
+// ONE env file for the whole suite: <repo>/.env (API, all modules, and the web app via Vite envDir).
+// Works no matter which folder the process starts in (npm -w runs from apps/api). On Vercel there is no file;
+// variables come from the project settings. Existing process variables win (dotenv default).
+dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 
 const bool = z
   .string()
