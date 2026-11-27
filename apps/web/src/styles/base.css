@@ -1,0 +1,15 @@
+/* Minimal reset — the ONLY global element rules in the suite (FRONTEND_RULES §5). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--s-font);
+  font-size: var(--s-fs);
+  line-height: 1.5;
+  color: var(--s-text);
+  background: var(--s-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes s-spin { to { transform: rotate(360deg); } }
+@keyframes s-shimmer { to { background-position: -200% 0; } }

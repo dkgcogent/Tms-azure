@@ -1,0 +1,26 @@
+{
+  "name": "cogent-suite",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @cogent/api",
+    "dev:web": "npm run dev -w @cogent/web",
+    "build": "npm run build -w @cogent/web",
+    "typecheck": "npm run typecheck -w @cogent/api && npm run typecheck -w @cogent/web",
+    "test": "npm run test -w @cogent/api"
+  },
+  "overrides": {
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6"
+  },
+  "allowScripts": {
+    "puppeteer@25.19.0": true
+  }
+}

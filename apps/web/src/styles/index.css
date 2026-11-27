@@ -1,0 +1,8 @@
+/* Suite styles entry, imported once by main.tsx. Order matters: tokens → base → layout → components → pages → utilities.
+   Module styles are NOT imported here; each module imports its own scoped modules/<m>/styles/module.css. */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './pages.css';
+@import './utilities.css';

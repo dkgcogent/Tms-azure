@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@modules/*": ["../../modules/*"],
+      "@hrms/router": ["../../modules/hrms/frontend/router.tsx"],
+      "@finance/router": ["../../modules/finance/frontend/router.tsx"],
+      "@tms/router": ["../../modules/tms/frontend/router.tsx"]
+    }
+  },
+  "include": ["src", "../../packages/shared/src", "../../modules/*/frontend"],
+  // Finance legacy code keeps its ORIGINAL (non-strict) settings: checked by tsconfig.finance.json instead.
+  // Its entry points import it as '@finance/legacy/...', declared untyped in src/types/finance-legacy.d.ts.
+  "exclude": ["../../modules/finance/frontend/legacy/**"]
+}

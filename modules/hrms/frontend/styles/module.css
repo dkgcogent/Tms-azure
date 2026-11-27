@@ -1,0 +1,55 @@
+/* HRMS-only styles. Every rule sits under .mod-hrms so it cannot affect the shell or other modules. */
+
+.mod-hrms {
+  min-height: calc(100vh - var(--s-header-h));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
+    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* HRMS's MUI Drawer is position:fixed at top:0 with height 100vh. Inside the suite it must start below the
+   suite header, otherwise it covers it. Layout fix only; HRMS code is unchanged. */
+.mod-hrms .MuiDrawer-root > .MuiDrawer-paper {
+  top: var(--s-header-h);
+  height: calc(100vh - var(--s-header-h)) !important;
+}
+.mod-hrms .MuiDrawer-docked > .MuiDrawer-paper {
+  top: var(--s-header-h);
+  height: calc(100vh - var(--s-header-h)) !important;
+}
+/* Its main area used 100vh (it had no outer header). */
+.mod-hrms > .MuiBox-root:first-child {
+  min-height: calc(100vh - var(--s-header-h)) !important;
+}
+
+/* ---- from HRMS index.css (html/body rules dropped: the suite owns them) ---- */
+.mod-hrms code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* Global styles to prevent Select placeholder text truncation (scoped) */
+.mod-hrms .MuiSelect-select {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.mod-hrms .MuiSelect-select > span,
+.mod-hrms .MuiSelect-select > .MuiTypography-root,
+.mod-hrms .MuiSelect-select > .MuiBox-root {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+  width: auto !important;
+  display: inline-block !important;
+}
+.mod-hrms .MuiOutlinedInput-root .MuiSelect-select {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  width: 100% !important;
+}
+.mod-hrms .MuiOutlinedInput-input {
+  overflow: visible !important;
+  text-overflow: clip !important;
+}

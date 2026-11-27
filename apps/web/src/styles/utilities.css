@@ -1,0 +1,4 @@
+/* Tiny utilities used instead of inline styles. Keep this list short. */
+.s-m0 { margin: 0; }
+.s-mt2 { margin-top: var(--s-space-2); }
+.s-nowrap { white-space: nowrap; }

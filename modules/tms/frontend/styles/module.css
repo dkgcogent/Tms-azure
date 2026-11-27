@@ -1,0 +1,3 @@
+/* TMS-only styles. Every rule must sit under .mod-tms so it cannot affect the shell or other modules.
+   Phase 4: the antd + react-bootstrap CSS is imported here and prefixed with .mod-tms (postcss-prefix-selector). */
+.mod-tms { min-height: 100%; }

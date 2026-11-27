@@ -1,0 +1,54 @@
+/* Suite design tokens (FRONTEND_RULES §5). Light theme only in this phase. Text colours pass WCAG AA on --s-bg / --s-surface. */
+:root {
+  --s-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --s-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+
+  --s-bg: #f5f6f8;
+  --s-surface: #ffffff;
+  --s-surface-2: #f0f2f5;
+  --s-border: #dfe3e8;
+  --s-border-strong: #c3cad3;
+
+  --s-text: #17202b;
+  --s-text-2: #4a5563;   /* 7.2:1 on white */
+  --s-text-3: #66707d;   /* 4.9:1 on white */
+
+  --s-primary: #1f4fd1;
+  --s-primary-hover: #1a43b3;
+  --s-primary-soft: #e8eefc;
+  --s-on-primary: #ffffff;
+
+  --s-success: #1b7a43;
+  --s-success-soft: #e6f4ec;
+  --s-danger: #b42318;
+  --s-danger-soft: #fdecea;
+  --s-warning: #8a5a00;
+  --s-warning-soft: #fff4dc;
+
+  --s-space-1: 4px;
+  --s-space-2: 8px;
+  --s-space-3: 12px;
+  --s-space-4: 16px;
+  --s-space-5: 20px;
+  --s-space-6: 24px;
+  --s-space-8: 32px;
+
+  --s-radius-sm: 6px;
+  --s-radius: 8px;
+  --s-radius-lg: 12px;
+
+  --s-fs-xs: 12px;
+  --s-fs-sm: 13px;
+  --s-fs: 14px;
+  --s-fs-md: 16px;
+  --s-fs-lg: 20px;
+  --s-fs-xl: 24px;
+
+  --s-shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
+  --s-shadow: 0 4px 12px rgb(16 24 40 / 10%);
+  --s-shadow-lg: 0 16px 40px rgb(16 24 40 / 18%);
+
+  --s-header-h: 56px;
+  --s-sidebar-w: 248px;
+  --s-focus: 0 0 0 3px rgb(31 79 209 / 35%);
+}

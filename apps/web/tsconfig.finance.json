@@ -1,0 +1,33 @@
+{
+  // Type-check for the moved Finance frontend with its ORIGINAL settings (finance_frontend/tsconfig.app.json):
+  // not strict, noImplicitAny off, noFallthroughCasesInSwitch on. Catches real breakage from the move
+  // (bad import paths, missing exports, wrong suite API use) without forcing changes to Finance code.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@cogent/shared": ["../../packages/shared/src"],
+      "@finance/router": ["../../modules/finance/frontend/router.tsx"],
+      "@finance/legacy/*": ["../../modules/finance/frontend/legacy/*"],
+      "@finance/*": ["../../modules/finance/frontend/legacy/*"]
+    }
+  },
+  "include": ["../../modules/finance/frontend/**/*"]
+}

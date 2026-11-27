@@ -1,0 +1,45 @@
+/* Feature-specific styles: dashboard tiles, auth pages, role editor, audit JSON. */
+
+/* dashboard tiles */
+.s-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-space-4); }
+.s-tile {
+  display: flex; flex-direction: column; gap: var(--s-space-2);
+  padding: var(--s-space-5); min-height: 180px;
+  background: var(--s-surface); border: 1px solid var(--s-border); border-radius: var(--s-radius-lg);
+  color: inherit; text-decoration: none; box-shadow: var(--s-shadow-sm);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.s-tile:hover { border-color: var(--s-primary); box-shadow: var(--s-shadow); transform: translateY(-1px); }
+.s-tile:focus-visible { outline: none; box-shadow: var(--s-focus); }
+.s-tile__icon { width: 44px; height: 44px; border-radius: var(--s-radius); display: grid; place-items: center; background: var(--s-primary-soft); color: var(--s-primary); }
+.s-tile__title { font-weight: 650; font-size: var(--s-fs-md); }
+.s-tile__text { color: var(--s-text-2); flex: 1; }
+.s-tile__roles { font-family: var(--s-mono); font-size: var(--s-fs-xs); color: var(--s-text-3); }
+.s-tile--muted .s-tile__icon { background: var(--s-surface-2); color: var(--s-text-2); }
+
+/* auth pages */
+.s-auth { min-height: 100%; display: grid; place-items: center; padding: var(--s-space-4); background: linear-gradient(180deg, #eef2fb 0%, var(--s-bg) 60%); }
+.s-auth__card { width: min(420px, 100%); background: var(--s-surface); border: 1px solid var(--s-border); border-radius: var(--s-radius-lg); box-shadow: var(--s-shadow); padding: var(--s-space-8) var(--s-space-6); }
+.s-auth__title { margin: var(--s-space-5) 0 var(--s-space-1); font-size: var(--s-fs-xl); }
+.s-auth__card > .s-muted { margin: 0 0 var(--s-space-5); }
+.s-auth__foot { margin: var(--s-space-4) 0 0 !important; font-size: var(--s-fs-xs); }
+
+/* users: role editor, temp password */
+.s-subhead { margin: var(--s-space-2) 0 var(--s-space-3); font-size: var(--s-fs-md); }
+.s-rolegrid { display: grid; gap: var(--s-space-3); }
+.s-rolemod { border: 1px solid var(--s-border); border-radius: var(--s-radius); padding: var(--s-space-3) var(--s-space-4); margin: 0; min-width: 0; }
+.s-rolemod__title { font-weight: 650; padding: 0; display: flex; justify-content: space-between; gap: var(--s-space-2); width: 100%; }
+.s-rolemod__opts { display: flex; flex-wrap: wrap; gap: var(--s-space-1) var(--s-space-4); margin-top: var(--s-space-2); }
+.s-rolemod__extra { margin-top: var(--s-space-3); }
+.s-secret { font-family: var(--s-mono); font-size: var(--s-fs-md); background: var(--s-surface-2); border: 1px dashed var(--s-border-strong); border-radius: var(--s-radius); padding: var(--s-space-3); word-break: break-all; user-select: all; }
+
+/* audit */
+.s-json { font-family: var(--s-mono); font-size: var(--s-fs-xs); white-space: pre-wrap; word-break: break-word; background: var(--s-surface-2); border-radius: var(--s-radius-sm); padding: var(--s-space-2); max-height: 240px; overflow: auto; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-tile { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .s-auth__card { padding: var(--s-space-6) var(--s-space-4); }
+}
