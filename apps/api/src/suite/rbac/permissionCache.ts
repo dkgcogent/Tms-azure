@@ -1,3 +1,4 @@
+import { forcePasswordChange } from '../auth/passwords';
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '../../config/db';
 import { env } from '../../config/env';
@@ -55,7 +56,7 @@ export async function loadAccessFromDb(userId: number): Promise<SuiteAccess | nu
     username: u.username ?? null,
     name: u.full_name || u.username || u.email,
     isActive: !!u.is_active,
-    mustResetPassword: !!u.must_reset_password,
+    mustResetPassword: forcePasswordChange() && !!u.must_reset_password,
     superAdmin,
     roles,
     roleCodes: [...new Set(roles.map((r) => roleCode(r.module, r.role)))],

@@ -11,7 +11,7 @@ import {
 import { buildLegacyUser, invalidateHrmsProfile } from '../adapters';
 import { writeAudit, type AuditEntry } from '../audit/auditService';
 import { syncLegacyPasswords } from './legacySync';
-import { hashPassword, issueTempPassword } from '../auth/passwords';
+import { forcePasswordChange, hashPassword, issueTempPassword } from '../auth/passwords';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import { invalidateAccess } from '../rbac/permissionCache';
 import type { SuiteAccess } from '../types';
@@ -49,7 +49,7 @@ function toSuiteUser(row: RowDataPacket, roles: ModuleRole[]): SuiteUser {
     name: row.full_name || row.username || row.email,
     mobile: row.mobile ?? null,
     isActive: !!row.is_active,
-    mustResetPassword: !!row.must_reset_password,
+    mustResetPassword: forcePasswordChange() && !!row.must_reset_password,
     lastLoginAt: row.last_login_at ? new Date(row.last_login_at).toISOString() : null,
     modules: [...modules],
     roles,

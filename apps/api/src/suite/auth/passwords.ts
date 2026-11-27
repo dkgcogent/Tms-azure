@@ -30,6 +30,16 @@ export function issueTempPassword(): string {
   return fixed ? fixed : generateTempPassword();
 }
 
+/**
+ * Whether a temporary / migrated password must be changed before the user can work (env SUITE_FORCE_PASSWORD_CHANGE).
+ * Owner's choice (2026-11-27): "false" = no forced change; users change it whenever they want from the user menu.
+ * Default (unset) = forced, the safer behaviour. The must_reset_password column is still kept up to date, so turning
+ * this back on later re-applies to everyone still on a temporary password.
+ */
+export function forcePasswordChange(): boolean {
+  return process.env.SUITE_FORCE_PASSWORD_CHANGE?.trim().toLowerCase() !== 'false';
+}
+
 /** Random temporary password (also used where an unusable placeholder hash is needed). */
 export function generateTempPassword(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
