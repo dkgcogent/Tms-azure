@@ -5,6 +5,37 @@ Last updated: 2026-11-27. Written so a new Claude session (or person) can contin
 
 ---
 
+## 0. Latest status (2026-11-27, end of day): read this first
+
+- **Local test environment works end to end (owner confirmed).**
+  - Portable MySQL 8.0.46 at `D:\Cogent\local-mysql`, localhost only. Start it with `mysqld --defaults-file=D:\Cogent\local-mysql\my.ini`.
+  - Restored from the owner's backup `C:\Users\HP\Documents\dumps\congent.sql`.
+  - Migrations **000–007 have been run locally**. 007 now also creates missing `users` rows.
+  - Web app: http://localhost:5176 (ports 5173–5175 are taken on this PC).
+  - `.env` points at the local DB. The live values are commented out in it.
+- **Not run on live yet.** Order for live:
+  1. Review the 008 conflict report (duplicate people: Raghav, Ujjawal, Gaurav, Suraj, and the admin test accounts).
+  2. Fill `user_merge_overrides`.
+  3. Run 000→007 on `tmsdatabase`.
+- **Owner decisions since phase 4:**
+  - Login page uses the TMS look: a card on the truck photo.
+  - `SUITE_TEMP_PASSWORD` sets a fixed temporary password.
+  - `SUITE_FORCE_PASSWORD_CHANGE=false`.
+  - **Old logic only, no data isolation.** The HRMS guard was reverted in 4c7b46f; it can be restored from 7c82bff.
+  - Unused files removed.
+  - One `.env` at the repo root.
+- **Test-only changes in the local DB** (not in the migrations):
+  - Six accounts have the password `Cogent@Test123`.
+  - `Admin` was restored to its original HRMS password.
+- **Still open:**
+  - Rotate the leaked secrets.
+  - Set the Vercel env vars, deploy and cut over.
+  - The old apps' env files: keep until cutover.
+  - The TMS daily expiry job: off, as in the old app.
+  - Fix or remove the invalid system env var `AZURE_STORAGE_CONNECTION_STRING` on this PC.
+
+---
+
 ## 1. The goal (owner's brief, condensed)
 
 Merge three existing apps in `D:\Cogent` into ONE **Cogent Suite**:
