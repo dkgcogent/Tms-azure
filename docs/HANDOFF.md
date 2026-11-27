@@ -25,7 +25,7 @@ Last updated: 2026-11-27. Written so a new Claude session (or person) can contin
   - Unused files removed.
   - One `.env` at the repo root.
 - **Test-only changes in the local DB** (not in the migrations):
-  - Six accounts have the password `Cogent@Test123`.
+  - Six test accounts share one local-only test password (ask the owner; never used on live).
   - `Admin` was restored to its original HRMS password.
 - **Still open:**
   - Rotate the leaked secrets.
