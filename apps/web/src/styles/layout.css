@@ -117,6 +117,9 @@
 /* Module pages: the module has its own navigation, so the suite sidebar is a drawer at every width.
    z-index sits above MUI's drawer (1200) so it can open over a module's own sidebar. */
 .suite-shell--module .s-header__burger { display: inline-grid; }
+/* Module pages: keep the suite header (and its module switcher / user menu) above each module's own chrome
+   (TMS sidebar 1000, MUI app bar 1100, MUI drawer 1200) but below dialogs (MUI modal 1300, suite drawer 1301). */
+.suite-shell--module .s-header { z-index: 1250; }
 .suite-shell--module .s-sidebar {
   position: fixed; top: 0; left: 0; bottom: 0; z-index: 1301; height: 100vh;
   width: min(300px, 86vw);
