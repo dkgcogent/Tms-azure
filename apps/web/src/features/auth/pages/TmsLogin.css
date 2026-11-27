@@ -1,114 +1,49 @@
-/* Copied from Tms-azure/src/routes/Login.css (owner: 'same login screen as before'). Every rule is scoped to
-   .tms-login and keyframes are renamed, so nothing here can affect the rest of the suite. */
-/* Ultra-Modern Login Page */
-@keyframes tmsLogin_loginFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(2deg); }
+/* Suite login, based on the old TMS login (Tms-azure/src/routes/Login.css): same truck photo, logo and fields.
+   Unslopped: solid card instead of heavy glass, one accent (the logo blue), no gradients, glows, text halos,
+   colour washes or looping motion. Everything is scoped to .tms-login so it cannot affect the rest of the suite. */
+
+.tms-login {
+  --ink: #16191d;
+  --ink-2: #4a515b;
+  --ink-3: #6b737e;
+  --line: rgba(22, 25, 29, 0.12);
+  --surface: #ffffff;
+  --accent: #1f4f9e; /* cogentes logo blue */
+  --accent-hover: #193f80;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  font-family: inherit;
 }
 
-@keyframes tmsLogin_shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes tmsLogin_fadeInScale {
-  from {
-    opacity: 0;
-    transform: scale(0.9) translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
+/* The photo is the moment: full bleed, a neutral scrim only on the right where the card sits */
 .tms-login .login-container {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-background: 
-    linear-gradient(135deg, 
-      rgba(0, 0, 0, 0.4) 0%, 
-      rgba(0, 0, 0, 0.2) 100%),
-    url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') no-repeat center center fixed,
-    /* Fallback vehicle-themed gradient */
-    linear-gradient(45deg, 
-      #1e3a8a 0%, 
-      #3b82f6 25%, 
-      #1e40af 50%, 
-      #2563eb 75%, 
-      #1d4ed8 100%),
-    /* Vehicle pattern overlay */
-    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M20 20h40v40H20V20zm20 35a15 15 0 1 1 0-30 15 15 0 0 1 0 30zm0-5a10 10 0 1 0 0-20 10 10 0 0 0 0 20z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  background-size: cover, cover, cover, 80px 80px;
-  background-position: center, center, center, 0 0;
-  padding: 20px;
-  position: relative;
-  overflow: hidden;
-}
-
-.tms-login .login-container::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 60%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
-  pointer-events: none;
-  animation: tmsLogin_loginFloat 8s ease-in-out infinite;
-}
-
-/* Logo Styles */
-.tms-login .auth-logo {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 1000;
-}
-
-.tms-login .auth-logo img {
-  height: 50px;
-  width: auto;
-  border-radius: 8px;
-  background: white;
-  padding: 5px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-}
-
-.tms-login .login-logo, .tms-login .register-logo {
-  height: 60px;
-  width: auto;
-  border-radius: 10px;
-  background: white;
-  padding: 8px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  margin-bottom: 15px;
+  justify-content: flex-end;
+  padding: 32px max(32px, 8vw) 32px 32px;
+  background:
+    linear-gradient(90deg, rgba(10, 12, 14, 0) 35%, rgba(10, 12, 14, 0.45) 100%),
+    url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')
+      center / cover no-repeat,
+    #1d2733;
 }
 
 .tms-login .login-card {
-  background: rgba(255, 255, 255, 0.08); /* More transparent for better vehicle visibility */
-  backdrop-filter: blur(60px) saturate(2.2); /* Much stronger glass effect for vehicle visibility */
-  -webkit-backdrop-filter: blur(60px) saturate(2.2); /* Safari support */
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  box-shadow: 
-    0 20px 40px -10px rgba(0, 0, 0, 0.2),
-    0 8px 16px -6px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3); /* Inner highlight */
-  padding: 24px;
+  position: relative;
   width: 100%;
   max-width: 400px;
-  position: relative;
+  padding: 32px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -16px rgba(10, 12, 14, 0.45), 0 2px 6px rgba(10, 12, 14, 0.12);
   overflow: hidden;
-  animation: tmsLogin_fadeInScale 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: tmsLogin_enter 320ms var(--ease) both;
 }
 
+/* Signature: a lane marking along the top edge */
 .tms-login .login-card::before {
   content: '';
   position: absolute;
@@ -116,226 +51,181 @@ background:
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-  border-radius: 24px 24px 0 0;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 24px, transparent 24px 40px);
 }
 
 .tms-login .login-header {
-  text-align: center;
-  margin-bottom: 16px; /* Much smaller margin */
+  margin-bottom: 24px;
+}
+
+.tms-login .login-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  margin-bottom: 24px;
 }
 
 .tms-login .login-header h1 {
-  font-size: 1.5rem; /* Much smaller font */
-  font-weight: 800; /* Bolder for dark black appearance */
-  color: #000000 !important; /* Pure black text with importance */
-  margin-bottom: 4px; /* Minimal margin */
-  text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9); /* Stronger white shadow for better contrast */
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .tms-login .login-header p {
-  color: #000000 !important; /* Pure black text with importance */
+  margin: 0;
   font-size: 0.875rem;
-  font-weight: 600; /* Bolder text */
-  text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9); /* Stronger white shadow for better contrast */
-}
-
-.tms-login .already-logged-in {
-  margin-bottom: 20px;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  text-align: center;
-}
-
-.tms-login .info-message {
-  background-color: #e0f2fe;
-  border: 1px solid #bae6fd;
-  color: #0369a1;
-  padding: 12px 16px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  text-align: left;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 4px rgba(3, 105, 161, 0.1);
-}
-
-.tms-login .info-icon {
-  font-size: 1.2em;
-  margin-right: 8px;
-}
-
-.tms-login .info-message strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #0284c7;
-}
-
-.tms-login .info-message small {
-  color: #075985;
-  font-style: italic;
-}
-
-.tms-login .logout-btn {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  width: 100%;
-}
-
-.tms-login .logout-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
-}
-
-.tms-login .logout-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+  color: var(--ink-2);
 }
 
 .tms-login .login-form {
   display: flex;
   flex-direction: column;
-  gap: 12px; /* Much smaller gap */
+  gap: 16px;
 }
 
 .tms-login .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tms-login .form-group label {
-  font-weight: 700; /* Bolder for dark black appearance */
-  color: #000000 !important; /* Pure black text with importance */
   font-size: 0.875rem;
-  text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9); /* Stronger white shadow for better contrast */
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .tms-login .form-input {
-  padding: 12px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 0.875rem;
-  transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.05); /* More transparent for vehicle visibility */
-  backdrop-filter: blur(30px); /* Stronger glass effect for inputs */
-  -webkit-backdrop-filter: blur(30px);
-  color: #000000 !important; /* Pure black text with importance */
-  font-weight: 600; /* Bolder text for better readability */
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+
+.tms-login .form-input::placeholder {
+  color: var(--ink-3);
+}
+
+.tms-login .form-input:hover {
+  border-color: rgba(22, 25, 29, 0.24);
 }
 
 .tms-login .form-input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 79, 158, 0.18);
 }
 
-.tms-login .form-input::placeholder {
-  color: #9ca3af;
+.tms-login .form-input[aria-invalid='true'] {
+  border-color: var(--danger);
 }
 
 .tms-login .error-message {
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  padding: 12px 16px;
-  border-radius: 6px;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
   font-size: 0.875rem;
-  text-align: left;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.1);
+  line-height: 1.45;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid rgba(180, 35, 24, 0.2);
+  border-radius: 8px;
 }
 
 .tms-login .error-icon {
-  font-size: 1.2em;
-  margin-right: 8px;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
 }
 
 .tms-login .error-message strong {
   display: block;
-  margin-bottom: 4px;
-  color: #b91c1c;
-}
-
-.tms-login .error-message small {
-  color: #7f1d1d;
-  font-style: italic;
+  font-weight: 500;
 }
 
 .tms-login .login-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
+  height: 44px;
   margin-top: 8px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #ffffff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), transform 100ms var(--ease);
 }
 
 .tms-login .login-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  background: var(--accent-hover);
+}
+
+.tms-login .login-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.tms-login .login-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .tms-login .login-btn:disabled {
-  opacity: 0.7;
+  opacity: 0.6;
   cursor: not-allowed;
-  transform: none;
-}
-
-.tms-login .login-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
 }
 
 .tms-login .login-footer {
-  text-align: center;
-  margin-top: 12px; /* Much smaller margin */
-  padding-top: 12px; /* Much smaller padding */
-  border-top: 1px solid rgba(229, 231, 235, 0.3); /* Very transparent border */
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .tms-login .login-footer p {
-  color: #6b7280;
-  font-size: 0.875rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
 }
 
-.tms-login .register-link {
-  color: #3b82f6;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.tms-login .register-link:hover {
-  color: #2563eb;
-  text-decoration: underline;
-}
-
-/* Responsive Design */
-@media (max-width: 480px) {
-  .tms-login .login-container {
-    padding: 16px;
+@keyframes tmsLogin_enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .tms-login .login-card {
-    padding: 16px; /* Much smaller padding on mobile */
-    max-width: 300px; /* Much smaller on mobile */
-  }
-  
-  .tms-login .login-header h1 {
-    font-size: 1.75rem;
+    animation: none;
   }
 }
 
+/* Small screens: card centred over the photo */
+@media (max-width: 720px) {
+  .tms-login .login-container {
+    justify-content: center;
+    padding: 16px;
+    background:
+      linear-gradient(rgba(10, 12, 14, 0.35), rgba(10, 12, 14, 0.35)),
+      url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')
+        center / cover no-repeat,
+      #1d2733;
+  }
+
+  .tms-login .login-card {
+    padding: 24px;
+  }
+}

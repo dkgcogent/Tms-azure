@@ -44,33 +44,35 @@ export function LoginPage() {
   return (
     <div className="tms-login">
       <div className="login-container">
-        <div className="auth-logo" />
-
         <div className="login-card">
           <div className="login-header">
-            <img src={logo} alt="Cogent Logo" className="login-logo" />
-            <h1>Login</h1>
-            <p>Transport Management System · HRMS · Finance</p>
+            <img src={logo} alt="Cogent" className="login-logo" />
+            <h1>Sign in</h1>
+            <p>Transport, HRMS and Finance with one account</p>
           </div>
 
           <form onSubmit={onSubmit} className="login-form" noValidate>
             {error && (
               <div className="error-message" role="alert">
-                <span className="error-icon">⚠️</span>
-                <strong>Login Failed:</strong> {error}
-                <br />
-                <small>Please check your email and password, then try again.</small>
+                <svg className="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div>
+                  <strong>Couldn't sign you in</strong>
+                  {error}
+                </div>
               </div>
             )}
 
             <div className="form-group">
-              <label htmlFor="login">Email Address</label>
+              <label htmlFor="login">Email or employee code</label>
               <input
                 id="login"
                 type="text"
                 autoComplete="username"
                 autoFocus
-                placeholder="Enter your email or employee code"
+                placeholder="name@company.com or CLPL/2026/001"
                 className="form-input"
                 aria-invalid={!!formState.errors.login}
                 {...register('login', { onChange: () => error && setError(null) })}
@@ -91,11 +93,11 @@ export function LoginPage() {
             </div>
 
             <button type="submit" disabled={formState.isSubmitting} className="login-btn">
-              {formState.isSubmitting ? 'Signing In...' : 'Sign In'}
+              {formState.isSubmitting ? 'Signing in…' : 'Sign in'}
             </button>
 
             <div className="login-footer">
-              <p>Forgot your password? Ask your administrator to reset it.</p>
+              <p>Forgot your password? Your administrator can reset it in Users &amp; access.</p>
             </div>
           </form>
         </div>
