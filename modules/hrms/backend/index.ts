@@ -12,6 +12,7 @@ import express, { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { employeeLoginSync } from './employeeLoginSync';
+import { hrmsSelfScope } from './selfScope';
 import { ASSETS_DIR, UPLOAD_BASE_DIR, getBlobBuffer, routes } from './legacyLoader';
 
 const router = Router();
@@ -74,6 +75,8 @@ hrmsUploadsRouter.use((req, res) => {
 });
 
 // ---------- routers (same order as legacy index.ts) ----------
+// Data isolation: Employee = own records, Manager = own department, HR/Admin = all (see selfScope.ts).
+router.use(hrmsSelfScope);
 router.use('/dashboard', routes.dashboard);
 router.use('/auth', routes.auth); // only GET /auth/me is reachable; POST /auth/login is not in the permission map
 router.use('/master-data', routes.masterData);
